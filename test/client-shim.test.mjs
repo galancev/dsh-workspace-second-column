@@ -269,6 +269,26 @@ test("CSS описывает разметку DSH 0.2.2 (обёртка прок
   assert.match(css, /\[class\*="_footArea"\] \{[^}]*z-index: 1/);
 });
 
+test("CSS центрирует иконки rail с panelTrailing из DSH 0.3.0", () => {
+  const dom = createDom();
+  const client = loadClient(dom);
+  client.apply(createCtx());
+  const css = dom.head.children[0].textContent;
+  // В 0.3.0 у panelEntryWide есть panelTrailing с min-width 31px: в свёрнутых
+  // подписях он вынесен из потока (как в штатном collapsed-rail), иначе
+  // выталкивает иконку влево из 36-пиксельной кнопки.
+  assert.match(
+    css,
+    /\[class\*="_panelTrailing"\] \{[^}]*position: absolute;[^}]*min-width: 0;[^}]*\}/,
+  );
+  // У кнопки «Ещё» нет обёртки panelEntry, поэтому border-inline сбрасываем
+  // на самой panelRow — иначе фон и иконка съезжают на 3px.
+  assert.match(
+    css,
+    /\[class\*="_panelRow"\] \{[^}]*border-inline: 0;[^}]*justify-content: center;[^}]*\}/,
+  );
+});
+
 test("сохранённый expanded применяется при монтировании", () => {
   const dom = createDom({ storedLabels: "expanded" });
   const client = loadClient(dom);
